@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indofood FoodHub — Prototype Web (AoL CET)</title>
+<style>
+  :root {
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --surface-alt: #f3efe8;
+    --ink: #1b1b1f;
+    --muted: #5c5c66;
+    --line: #e3ddd3;
+    --accent: #c82829;
+    --accent-dark: #9e1b1c;
+    --accent-soft: #fdecec;
+    --green: #1e7e4f;
+    --green-soft: #e6f5ed;
+    --gold: #b4690e;
+    --gold-soft: #fff4e2;
+    --shadow: 0 8px 24px rgba(27, 27, 31, 0.06);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+
+  /* Topbar & Navigation */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-badge {
+    background: var(--accent);
+    color: #fff;
+    padding: 4px 9px;
+    border-radius: 8px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .tab-btn:hover {
+    background: var(--surface-alt);
+    color: var(--ink);
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pill-status {
+    font-size: 0.8rem;
+    font-weight: 600;
+    background: var(--gold-soft);
+    color: var(--gold);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .cart-btn {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cart-count {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  /* Layout */
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 20px 64px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .card-muted {
+    background: var(--surface-alt);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  h1, h2, h3, h4 {
+    margin-top: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .muted { color: var(--muted); }
+  .small { font-size: 0.86rem; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffffff 55%, #fff9ec 100%);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px;
+    margin-bottom: 24px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; }
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+    line-height: 1.18;
+    margin-bottom: 10px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+
+  .btn:active { transform: scale(0.99); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+
+  .btn-secondary {
+    background: var(--surface-alt);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover { background: #e8e2d7; }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+    border-radius: 8px;
+  }
+
+  /* Chips & Inputs */
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 16px;
+  }
+
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .chip.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-size: 0.9rem;
+    color: var(--ink);
+  }
+
+  /* 3D Mock Stage */
+  .pack-stage {
+    background: radial-gradient(circle at top, #ffffff, #ece6dc);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 310px;
+    position: relative;
+  }
+
+  .noodle-pack {
+    width: 220px;
+    height: 165px;
+    border-radius: 14px;
+    padding: 16px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.2), inset 0 0 0 2px rgba(255,255,255,0.22);
+    transition: transform 0.25s ease, background 0.25s ease;
+    cursor: pointer;
+  }
+
+  .noodle-pack.tilted {
+    transform: perspective(700px) rotateY(-14deg) rotateX(6deg) scale(1.03);
+  }
+
+  .pack-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    opacity: 0.92;
+  }
+
+  .pack-title {
+    font-size: 1.25rem;
+    font-weight: 900;
+    line-height: 1.15;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+
+  .pack-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 0.76rem;
+    background: rgba(0,0,0,0.22);
+    padding: 6px 9px;
+    border-radius: 8px;
+  }
+
+  /* Product & Nutrition Cards */
+  .prod-card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--surface-alt);
+    color: var(--muted);
+  }
+
+  .tag-green {
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  .price {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ink);
+    color: #fff;
+    padding: 11px 16px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Site Map Diagram */
+  .sitemap-box {
+    border: 1px dashed #b8b0a2;
+    border-radius: 12px;
+    padding: 14px;
+    background: var(--surface-alt);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span>Indofood FoodHub</span>
+      <span class="brand-badge">Prototype AoL CET</span>
+    </div>
+
+    <nav class="tabs" aria-label="Navigasi Halaman Prototype">
+      <button class="tab-btn active" data-page="home">Home</button>
+      <button class="tab-btn" data-page="kitchen">Smart Kitchen</button>
+      <button class="tab-btn" data-page="custom">Custom Lab</button>
+      <button class="tab-btn" data-page="healthy">Healthy Choice</button>
+      <button class="tab-btn" data-page="shop">Shop / Catalog</button>
+      <button class="tab-btn" data-page="account">Account &amp; Rewards</button>
+    </nav>
+
+    <div class="header-right">
+      <span class="pill-status" id="headerPoints">450 Poin</span>
+      <button class="cart-btn" id="openCartBtn">
+        <span>Daftar Belanja</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- PAGE 1: HOME -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      <div>
+        <span class="tag tag-green">Solusi Makanan Total • Prototipe Interaktif</span>
+        <h1>Masak Cepat, Racik Rasa Sendiri &amp; Belanja Produk Indofood dalam Satu Alur</h1>
+        <p class="muted">
+          Prototipe web untuk <strong>AoL Commercializing Emerging Technology</strong> (Indofood FoodHub) yang menghubungkan ide resep berbasis bahan di rumah, pratinjau racikan 3D, perencana nutrisi, paket bundling, dan loyalitas pelanggan.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button class="btn btn-primary" onclick="goPage('kitchen')">Coba Smart Kitchen (AI Resep)</button>
+          <button class="btn btn-secondary" onclick="goPage('custom')">Buka Custom Lab (3D)</button>
+          <button class="btn btn-secondary" onclick="goPage('healthy')">Cek Healthy Choice</button>
+        </div>
+      </div>
+
+      <div class="sitemap-box">
+        <div class="small" style="font-weight:700; margin-bottom:8px;">Site Map Ringkas (6 Halaman Utama)</div>
+        <div class="small muted" style="display:grid; gap:6px;">
+          <div><strong>1. Home:</strong> Kampanye utama, akses fitur cepat &amp; promo</div>
+          <div><strong>2. Smart Kitchen:</strong> Rekomendasi resep AI dari bahan di rumah</div>
+          <div><strong>3. Custom Lab:</strong> Racik rasa, pedas, topping &amp; kemasan 3D</div>
+          <div><strong>4. Healthy Choice:</strong> Filter gizi, kalori &amp; rencana menu harian</div>
+          <div><strong>5. Shop / Catalog:</strong> Katalog produk, bundling pintar &amp; checkout</div>
+          <div><strong>6. Account &amp; Rewards:</strong> Pesanan, poin loyalitas &amp; voucher</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="card">
+        <span class="tag">Fitur 1 • Generative AI &amp; LLM</span>
+        <h3 style="margin-top:8px;">Dapur Cerdas &amp; Pembuat Resep AI</h3>
+        <p class="small muted">Pilih bahan yang ada di kos atau rumah dan waktu masak untuk mendapatkan resep beserta produk pelengkap Indofood.</p>
+        <button class="btn btn-secondary btn-sm" onclick="goPage('kitchen')">Buka Smart Kitchen →</button>
+      </div>
+      <div class="card">
+        <span class="tag">Fitur 2 • Konfigurator 3D / WebGL</span>
+        <h3 style="margin-top:8px;">Studio Racik Rasa &amp; Kemasan 3D</h3>
+        <p class="small muted">Atur tingkat pedas, bumbu, topping, dan label nama pada kemasan 3D sebelum masuk daftar belanja.</p>
+        <button class="btn btn-secondary btn-sm" onclick="goPage('custom')">Buka Custom Lab →</button>
+      </div>
+      <div class="card">
+        <span class="tag">Fitur 3 &amp; 4 • Rekomendasi &amp; Bundling AI</span>
+        <h3 style="margin-top:8px;">Pilihan Sehat &amp; Checkout Pintar</h3>
+        <p class="small muted">Saring menu berdasarkan kebutuhan gizi lalu satukan semua item ke paket bundling dan daftar belanja.</p>
+        <button class="btn btn-secondary btn-sm" onclick="goPage('healthy')">Buka Healthy Choice →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 2: SMART KITCHEN -->
+  <section class="page" id="page-kitchen">
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">Feature 1 • AI Smart Kitchen &amp; Recipe Synthesizer</span>
+        <h2 style="margin-top:8px;">Dapur Cerdas &amp; Pembuat Resep AI</h2>
+        <p class="small muted">Pilih bahan yang tersedia di rumah/kos dan perkiraan waktu masak, lalu buat rekomendasi resep otomatis.</p>
+
+        <label class="small" style="font-weight:700;">1. Pilih Bahan Dasar yang Tersedia</label>
+        <div class="chips" id="ingredientChips">
+          <button type="button" class="chip selected" data-ing="Telur">Telur</button>
+          <button type="button" class="chip selected" data-ing="Sawi">Sawi</button>
+          <button type="button" class="chip" data-ing="Ayam">Ayam</button>
+          <button type="button" class="chip" data-ing="Cabai">Cabai</button>
+          <button type="button" class="chip" data-ing="Keju">Keju</button>
+        </div>
+
+        <label class="small" style="font-weight:700;">2. Perkiraan Waktu Masak</label>
+        <select id="cookTimeSelect" style="margin:8px 0 16px;">
+          <option value="10 menit">Cepat (&le; 10 menit — praktis anak kos)</option>
+          <option value="20 menit">Sedang (15–20 menit — menu lengkap)</option>
+        </select>
+
+        <button class="btn btn-primary" id="generateRecipeBtn">Generate Resep AI</button>
+      </div>
+
+      <div class="card" id="recipeResultCard">
+        <span class="tag tag-green">Output Resep Terstruktur</span>
+        <h3 id="recipeTitle" style="margin-top:8px;">Indomie Goreng Spesial Telur &amp; Sawi</h3>
+        <p class="small muted" id="recipeMeta">Estimasi: 10 menit • Tingkat: Mudah • Cocok untuk porsi 1 orang</p>
+
+        <div class="card-muted small" style="margin-bottom:14px;">
+          <strong>Langkah Singkat:</strong>
+          <ol id="recipeSteps" style="margin:6px 0 0; padding-left:18px;">
+            <li>Rebus sawi sebentar bersama air, lalu tiriskan.</li>
+            <li>Orak-arik telur di wajan, masukkan Indomie Goreng serta bumbu dan kecap.</li>
+            <li>Aduk rata hingga meresap, sajikan hangat bersama sawi.</li>
+          </ol>
+        </div>
+
+        <div class="small" style="font-weight:700; margin-bottom:6px;">Produk Indofood Terkait:</div>
+        <div id="recipeProducts" style="display:grid; gap:8px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: CUSTOM LAB -->
+  <section class="page" id="page-custom">
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">Feature 2 • 3D Custom Flavor &amp; Pack Studio</span>
+        <h2 style="margin-top:8px;">Studio Racik Rasa &amp; Kemasan 3D</h2>
+        <p class="small muted">Sesuaikan kombinasi rasa, tingkat kepedasan, topping, dan nama pada kemasan. Klik kartu kemasan untuk memutar pratinjau 3D.</p>
+
+        <label class="small" style="font-weight:700;">Varian Dasar</label>
+        <select id="customBase" style="margin:6px 0 12px;">
+          <option value="Indomie Goreng">Indomie Goreng</option>
+          <option value="Indomie Kuah Soto">Indomie Kuah Soto</option>
+          <option value="Pop Mie Porsi Kilat">Pop Mie Porsi Kilat</option>
+        </select>
+
+        <label class="small" style="font-weight:700;">Level Pedas &amp; Gaya Rasa</label>
+        <select id="customSpice" style="margin:6px 0 12px;">
+          <option value="Pedas Level 1 (Hangat)">Pedas Level 1 (Hangat)</option>
+          <option value="Pedas Level 3 (Nampol)">Pedas Level 3 (Nampol)</option>
+          <option value="Pedas Level 5 (Extra Hot)">Pedas Level 5 (Extra Hot)</option>
+        </select>
+
+        <label class="small" style="font-weight:700;">Topping Tambahan</label>
+        <select id="customTopping" style="margin:6px 0 12px;">
+          <option value="Bawang Goreng &amp; Wijen">Bawang Goreng &amp; Wijen</option>
+          <option value="Kriuk Pedas &amp; Daun Bawang">Kriuk Pedas &amp; Daun Bawang</option>
+          <option value="Keju Parut &amp; Lada">Keju Parut &amp; Lada</option>
+        </select>
+
+        <label class="small" style="font-weight:700;">Label Nama di Kemasan</label>
+        <input type="text" id="customLabel" value="EDISI RAKA #01" maxlength="22" style="margin:6px 0 16px;">
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" id="toggleTiltBtn">Putar Pratinjau 3D</button>
+          <button class="btn btn-primary" id="addCustomPackBtn">Masukkan ke Daftar Belanja (Rp12.500)</button>
+        </div>
+      </div>
+
+      <div class="pack-stage">
+        <div class="noodle-pack" id="noodlePack3D" style="background: linear-gradient(135deg, #c82829, #7e1112);">
+          <div class="pack-top">
+            <span>INDOFOOD FOODHUB</span>
+            <span id="previewSpiceBadge">Pedas Level 1</span>
+          </div>
+          <div>
+            <div class="pack-title" id="previewBaseTitle">Indomie Goreng</div>
+            <div class="small" id="previewToppingText" style="opacity:0.92; margin-top:4px;">Bawang Goreng &amp; Wijen</div>
+          </div>
+          <div class="pack-bottom">
+            <span id="previewCustomLabel">EDISI RAKA #01</span>
+            <span>3D WebGL Preview</span>
+          </div>
+        </div>
+        <p class="small muted" style="margin-top:14px; text-align:center;">
+          Klik kemasan untuk efek kemiringan 3D • Konfigurasi diperbarui otomatis ke daftar belanja.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: HEALTHY CHOICE -->
+  <section class="page" id="page-healthy">
+    <div class="card" style="margin-bottom:20px;">
+      <span class="tag tag-green">Feature 3 • AI Healthy Choice &amp; Nutrition Planner</span>
+      <h2 style="margin-top:8px;">Pilihan Sehat &amp; Perencana Gizi AI</h2>
+      <p class="small muted">Pilih fokus kebutuhan gizi untuk menyaring produk dan menyusun rencana menu harian.</p>
+
+      <div class="chips" id="healthFilterChips">
+        <button type="button" class="chip selected" data-goal="all">Semua Pilihan</button>
+        <button type="button" class="chip" data-goal="protein">Tinggi Protein / Susu</button>
+        <button type="button" class="chip" data-goal="fiber">Serat &amp; Porsi Seimbang</button>
+        <button type="button" class="chip" data-goal="light">Kalori Terukur</button>
+      </div>
+    </div>
+
+    <div class="grid-3" id="healthyProductsGrid"></div>
+  </section>
+
+  <!-- PAGE 5: SHOP / CATALOG & BUNDLING -->
+  <section class="page" id="page-shop">
+    <div class="card" style="margin-bottom:20px;">
+      <span class="tag">Feature 4 • Smart Bundle &amp; Checkout Assistant</span>
+      <h2 style="margin-top:8px;">Shop / Catalog &amp; Paket Bundling Pintar</h2>
+      <p class="small muted">Tambahkan produk satuan atau paket bundling hemat langsung ke daftar belanja.</p>
+
+      <div class="card-muted" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+        <div>
+          <span class="tag tag-green">Rekomendasi Bundling AI</span>
+          <h4 style="margin:6px 0 2px;">Paket Anak Kos Hemat (Indomie + Susu + Bumbu)</h4>
+          <div class="small muted">Cocok untuk stok menu praktis mingguan dengan potongan harga paket.</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="price">Rp24.000</span>
+          <button class="btn btn-primary btn-sm" onclick="addToCart('Paket Anak Kos Hemat', 24000)">+ Tambah Bundling</button>
+        </div>
+      </div>
+
+      <div class="grid-3" id="catalogGrid"></div>
+    </div>
+  </section>
+
+  <!-- PAGE 6: ACCOUNT & REWARDS -->
+  <section class="page" id="page-account">
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">Profil &amp; Loyalitas</span>
+        <h2 style="margin-top:8px;">Account &amp; Rewards</h2>
+        <p class="small muted">Anggota: <strong>Raka Pratama</strong> • Status: <strong>FoodHub Explorer</strong></p>
+
+        <div class="card-muted" style="margin-bottom:14px;">
+          <div class="small muted">Saldo Poin Loyalitas</div>
+          <div style="font-size:1.6rem; font-weight:800; color:var(--accent);" id="accountPoints">450 Poin</div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px;" id="redeemVoucherBtn">Tukarkan 200 Poin → Voucher Diskon Rp10.000</button>
+        </div>
+
+        <h4>Status Pesanan Terakhir</h4>
+        <div class="small" style="display:grid; gap:8px;">
+          <div class="card-muted">
+            <strong>#IFH-2026-084</strong> — Paket Anak Kos Hemat<br>
+            <span class="muted">Status: Sedang dikemas • Estimasi tiba hari ini</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" id="cartPanel">
+        <h3>Daftar Belanja &amp; Ringkasan Checkout</h3>
+        <div id="cartItemsList" class="small muted" style="margin-bottom:14px;">Belum ada item di daftar belanja.</div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; border-top:1px solid var(--line); padding-top:12px; margin-bottom:14px;">
+          <span>Total</span>
+          <span id="cartTotal">Rp0</span>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" id="checkoutBtn">Checkout &amp; Dapatkan Poin (+50 Poin)</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const products = [
+    { id: 1, name: "Indomie Goreng Original", category: "Mie Instan", goal: "light", kcal: "380 kkal", price: 3500, desc: "Varian klasik dengan racikan bumbu gurih dan bawang goreng." },
+    { id: 2, name: "Indomilk UHT Cokelat 250ml", category: "Susu & Nutrisi", goal: "protein", kcal: "190 kkal • 7g protein", price: 6500, desc: "Sumber kalsium dan protein praktis untuk sarapan atau jeda belajar." },
+    { id: 3, name: "Bogasari Tepung Terigu Segitiga Biru", category: "Bahan Masak", goal: "fiber", kcal: "360 kkal / 100g", price: 12000, desc: "Tepung serbaguna untuk aneka olahan gorengan, adonan, dan masakan rumah." },
+    { id: 4, name: "Pop Mie Kuah Ayam", category: "Mie Instan", goal: "light", kcal: "340 kkal", price: 6000, desc: "Praktis diseduh di mana saja dengan porsi pas dan kuah kaldu ayam." },
+    { id: 5, name: "Chitato Lite Rumput Laut", category: "Camilan", goal: "fiber", kcal: "140 kkal / sajian", price: 9500, desc: "Keripik kentang irisan tipis dengan cita rasa gurih rumput laut." },
+    { id: 6, name: "Indomilk Susu Cair Plain", category: "Susu & Nutrisi", goal: "protein", kcal: "150 kkal • 8g protein", price: 7000, desc: "Cocok dipadukan dengan menu sarapan maupun racikan minuman harian." }
+  ];
+
+  const recipePresets = {
+    default: {
+      title: "Indomie Goreng Spesial Telur & Sawi",
+      steps: [
+        "Rebus sawi sebentar hingga layu, lalu tiriskan.",
+        "Tumis/orak-arik bahan pilihan, masukkan Indomie Goreng beserta bumbu dan minyak.",
+        "Aduk hingga merata dan sajikan hangat."
+      ],
+      productIds: [1, 2]
+    },
+    ayam: {
+      title: "Noodle Bowl Ayam Gurih & Sawi",
+      steps: [
+        "Potong kecil bahan yang tersedia dan masak hingga matang.",
+        "Rebus mie hingga kenyal, tiriskan, lalu campur dengan bumbu.",
+        "Sajikan bersama pelengkap untuk porsi lebih mengenyangkan."
+      ],
+      productIds: [1, 3]
+    }
+  };
+
+  let cart = [];
+  let points = 450;
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function formatRp(num) {
+    return "Rp" + num.toLocaleString("id-ID");
+  }
+
+  function goPage(pageId) {
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById("page-" + pageId).classList.add("active");
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.page === pageId);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => goPage(btn.dataset.page));
+  });
+
+  document.getElementById("openCartBtn").addEventListener("click", () => {
+    goPage("account");
+    showToast("Menampilkan Daftar Belanja di Account & Rewards");
+  });
+
+  function addToCart(name, price) {
+    const existing = cart.find(item => item.name === name);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ name, price, qty: 1 });
+    }
+    renderCart();
+    showToast(name + " ditambahkan ke daftar belanja");
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const countEl = document.getElementById("cartCount");
+    const listEl = document.getElementById("cartItemsList");
+    const totalEl = document.getElementById("cartTotal");
+
+    const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+    const totalPrice = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
+    countEl.textContent = totalQty;
+    totalEl.textContent = formatRp(totalPrice);
+
+    if (cart.length === 0) {
+      listEl.innerHTML = "Belum ada item di daftar belanja.";
+      return;
+    }
+
+    listEl.innerHTML = cart.map((item, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--line);">
+        <div>
+          <div style="font-weight:700; color:var(--ink);">${item.name}</div>
+          <div class="small muted">${item.qty} &times; ${formatRp(item.price)}</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="removeFromCart(${idx})">Hapus</button>
+      </div>
+    `).join("");
+  }
+
+  // Smart Kitchen logic
+  document.querySelectorAll("#ingredientChips .chip").forEach(chip => {
+    chip.addEventListener("click", () => chip.classList.toggle("selected"));
+  });
+
+  function renderRecipe() {
+    const selected = Array.from(document.querySelectorAll("#ingredientChips .chip.selected")).map(c => c.dataset.ing);
+    const timeVal = document.getElementById("cookTimeSelect").value;
+    const preset = selected.includes("Ayam") ? recipePresets.ayam : recipePresets.default;
+
+    const ingText = selected.length ? selected.join(", ") : "Bahan standar dapur";
+    document.getElementById("recipeTitle").textContent = preset.title + " (" + ingText + ")";
+    document.getElementById("recipeMeta").textContent = "Estimasi: " + timeVal + " • Bahan terpilih: " + ingText;
+
+    const stepsEl = document.getElementById("recipeSteps");
+    stepsEl.innerHTML = preset.steps.map(s => `<li>${s}</li>`).join("");
+
+    const prodBox = document.getElementById("recipeProducts");
+    const related = products.filter(p => preset.productIds.includes(p.id));
+    prodBox.innerHTML = related.map(p => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border:1px solid var(--line); border-radius:10px;">
+        <div>
+          <div class="small" style="font-weight:700;">${p.name}</div>
+          <div class="small muted">${formatRp(p.price)} • ${p.kcal}</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addToCart('${p.name.replace(/'/g, "\'")}', ${p.price})">+ Daftar</button>
+      </div>
+    `).join("");
+  }
+
+  document.getElementById("generateRecipeBtn").addEventListener("click", () => {
+    renderRecipe();
+    showToast("Resep AI diperbarui sesuai bahan pilihan");
+  });
+
+  // Custom Lab 3D Preview logic
+  const packEl = document.getElementById("noodlePack3D");
+  function updateCustomPreview() {
+    const base = document.getElementById("customBase").value;
+    const spice = document.getElementById("customSpice").value;
+    const topping = document.getElementById("customTopping").value;
+    const label = document.getElementById("customLabel").value.trim() || "CUSTOM EDITION";
+
+    document.getElementById("previewBaseTitle").textContent = base;
+    document.getElementById("previewSpiceBadge").textContent = spice.split(" (")[0];
+    document.getElementById("previewToppingText").textContent = "Topping: " + topping;
+    document.getElementById("previewCustomLabel").textContent = label;
+
+    if (spice.includes("Level 5")) {
+      packEl.style.background = "linear-gradient(135deg, #8f1414, #3b0505)";
+    } else if (spice.includes("Level 3")) {
+      packEl.style.background = "linear-gradient(135deg, #c82829, #7e1112)";
+    } else {
+      packEl.style.background = "linear-gradient(135deg, #b45309, #6b2f04)";
+    }
+  }
+
+  ["customBase", "customSpice", "customTopping", "customLabel"].forEach(id => {
+    document.getElementById(id).addEventListener("input", updateCustomPreview);
+    document.getElementById(id).addEventListener("change", updateCustomPreview);
+  });
+
+  document.getElementById("toggleTiltBtn").addEventListener("click", () => {
+    packEl.classList.toggle("tilted");
+  });
+  packEl.addEventListener("click", () => packEl.classList.toggle("tilted"));
+
+  document.getElementById("addCustomPackBtn").addEventListener("click", () => {
+    const base = document.getElementById("customBase").value;
+    const label = document.getElementById("customLabel").value.trim() || "Custom";
+    addToCart(`Custom ${base} (${label})`, 12500);
+  });
+
+  // Healthy Choice & Catalog rendering
+  function renderHealthyGrid(goal = "all") {
+    const grid = document.getElementById("healthyProductsGrid");
+    const list = goal === "all" ? products : products.filter(p => p.goal === goal);
+    grid.innerHTML = list.map(p => `
+      <div class="prod-card">
+        <div>
+          <span class="tag tag-green">${p.kcal}</span>
+          <h4 style="margin:8px 0 4px;">${p.name}</h4>
+          <p class="small muted" style="margin:0;">${p.desc}</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span class="price">${formatRp(p.price)}</span>
+          <button class="btn btn-primary btn-sm" onclick="addToCart('${p.name.replace(/'/g, "\'")}', ${p.price})">+ Daftar</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  document.querySelectorAll("#healthFilterChips .chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll("#healthFilterChips .chip").forEach(c => c.classList.remove("selected"));
+      chip.classList.add("selected");
+      renderHealthyGrid(chip.dataset.goal);
+    });
+  });
+
+  function renderCatalogGrid() {
+    const grid = document.getElementById("catalogGrid");
+    grid.innerHTML = products.map(p => `
+      <div class="prod-card">
+        <div>
+          <span class="tag">${p.category}</span>
+          <h4 style="margin:8px 0 4px;">${p.name}</h4>
+          <p class="small muted" style="margin:0;">${p.desc}</p>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+          <span class="price">${formatRp(p.price)}</span>
+          <button class="btn btn-secondary btn-sm" onclick="addToCart('${p.name.replace(/'/g, "\'")}', ${p.price})">+ Tambah</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  // Rewards & Checkout
+  function updatePointsUI() {
+    document.getElementById("headerPoints").textContent = points + " Poin";
+    document.getElementById("accountPoints").textContent = points + " Poin";
+  }
+
+  document.getElementById("redeemVoucherBtn").addEventListener("click", () => {
+    if (points < 200) {
+      showToast("Poin belum cukup untuk menukar voucher");
+      return;
+    }
+    points -= 200;
+    updatePointsUI();
+    showToast("Voucher diskon Rp10.000 berhasil diklaim!");
+  });
+
+  document.getElementById("checkoutBtn").addEventListener("click", () => {
+    if (cart.length === 0) {
+      showToast("Tambahkan minimal 1 item ke daftar belanja dulu");
+      return;
+    }
+    cart = [];
+    points += 50;
+    renderCart();
+    updatePointsUI();
+    showToast("Checkout berhasil! Kamu mendapat +50 Poin loyalitas.");
+  });
+
+  // Init
+  renderRecipe();
+  updateCustomPreview();
+  renderHealthyGrid("all");
+  renderCatalogGrid();
+  renderCart();
+  updatePointsUI();
+</script>
+</body>
+</html>
